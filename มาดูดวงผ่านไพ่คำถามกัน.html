@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GOLD ORACLE: ไพ่ทองคำทำนายดวง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-void: #0c0618;
+      --bg-velvet: #170d2e;
+      --card-surface: rgba(29, 17, 56, 0.88);
+      --gold-light: #fff3b8;
+      --gold-main: #f5c84c;
+      --gold-deep: #b88318;
+      --text-cream: #fdf8e7;
+      --text-muted: #cbbbe6;
+      --love-pink: #ff6b9d;
+      --study-cyan: #38bdf8;
+      --luck-emerald: #34d399;
+      --danger-rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Prompt', sans-serif;
+      color: var(--text-cream);
+      background: radial-gradient(circle at 50% 12%, #2b1654 0%, #140928 52%, #080411 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Starfield Canvas */
+    #starCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 18px 14px 44px;
+    }
+
+    /* Top Bar */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .oracle-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(245, 200, 76, 0.12);
+      border: 1px solid rgba(245, 200, 76, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--gold-light);
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 200, 76, 0.45);
+      color: var(--gold-light);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      background: rgba(245, 200, 76, 0.2);
+    }
+
+    /* Mystical Hero Header */
+    .hero {
+      text-align: center;
+      padding: 24px 18px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(44, 23, 84, 0.85) 0%, rgba(19, 10, 38, 0.92) 100%);
+      border: 1.5px solid rgba(245, 200, 76, 0.55);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(245, 200, 76, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-orb {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 8px;
+      animation: floatOrb 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .hero h1 {
+      font-family: 'Cinzel Decorative', 'Prompt', serif;
+      font-size: clamp(26px, 5vw, 40px);
+      margin: 4px 0;
+      background: linear-gradient(180deg, #fff8d6 0%, #f5c84c 55%, #c78b1e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1.5px;
+    }
+
+    .hero-sub {
+      font-size: 15px;
+      color: var(--gold-light);
+      font-weight: 500;
+      margin: 4px 0 0;
+    }
+
+    /* Glass Tarot Panel */
+    .panel {
+      background: var(--card-surface);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(245, 200, 76, 0.38);
+      border-radius: 24px;
+      padding: 22px;
+      margin-top: 18px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Buttons */
+    .gold-cta {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 20px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #231402;
+      background: linear-gradient(135deg, #ffe788 0%, #f5c84c 50%, #d4941c 100%);
+      box-shadow: 0 6px 22px rgba(245, 200, 76, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      margin-top: 16px;
+    }
+
+    .gold-cta:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 10px 28px rgba(245, 200, 76, 0.48);
+    }
+
+    .gold-cta:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(245, 200, 76, 0.5);
+      color: var(--gold-light);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      background: rgba(245, 200, 76, 0.18);
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Intro Ritual Rules */
+    .ritual-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    @media (min-width: 600px) {
+      .ritual-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .ritual-step {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(245, 200, 76, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .ritual-step .step-icon {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    .ritual-step h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      color: var(--gold-main);
+    }
+
+    .ritual-step p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Mode Toggle Pills */
+    .mode-selector {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .mode-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(245, 200, 76, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-family: 'Prompt', sans-serif;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-pill.active {
+      background: rgba(245, 200, 76, 0.22);
+      border-color: var(--gold-main);
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    /* HUD Bar inside Game */
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-chip {
+      background: rgba(12, 6, 24, 0.65);
+      border: 1px solid rgba(245, 200, 76, 0.35);
+      padding: 6px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f5c84c, #ff6b9d, #38bdf8);
+      transition: width 0.4s ease;
+    }
+
+    /* STEP 1: 3 Mystical Tarot Cards Draw */
+    .tarot-deck-title {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .tarot-deck-title h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      color: var(--gold-main);
+    }
+
+    .tarot-deck-title p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .tarot-cards-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      perspective: 1000px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 560px) {
+      .tarot-cards-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tarot-card {
+      position: relative;
+      min-height: 215px;
+      border-radius: 18px;
+      border: 2px solid rgba(245, 200, 76, 0.65);
+      background: linear-gradient(145deg, #27134b 0%, #140929 100%);
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      overflow: hidden;
+    }
+
+    .tarot-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px dashed rgba(245, 200, 76, 0.35);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .tarot-card:hover {
+      transform: translateY(-7px) scale(1.02);
+      border-color: #fff0a6;
+      box-shadow: 0 14px 32px rgba(245, 200, 76, 0.28);
+    }
+
+    .tarot-card .card-emblem {
+      font-size: 42px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 10px rgba(245, 200, 76, 0.5));
+    }
+
+    .tarot-card .card-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .tarot-card .card-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* STEP 2: Crystal Ball Question Stage */
+    .destiny-focus-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .focus-love {
+      background: rgba(255, 107, 157, 0.16);
+      border: 1px solid rgba(255, 107, 157, 0.5);
+      color: #ffb3cd;
+    }
+
+    .focus-study {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+
+    .focus-luck {
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+
+    .crystal-box {
+      background: radial-gradient(circle at center, rgba(67, 36, 122, 0.55) 0%, rgba(16, 9, 32, 0.85) 100%);
+      border: 1px solid rgba(245, 200, 76, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .topic-tag {
+      font-size: 12.5px;
+      color: var(--gold-main);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .question-text {
+      margin: 0;
+      font-size: 18.5px;
+      line-height: 1.5;
+      color: #ffffff;
+    }
+
+    /* Lifeline Bar */
+    .lifeline-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .answers-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ans-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(245, 200, 76, 0.28);
+      border-radius: 15px;
+      padding: 13px 15px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 15.5px;
+      color: var(--text-cream);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ans-btn:hover:not(:disabled) {
+      background: rgba(245, 200, 76, 0.14);
+      border-color: var(--gold-main);
+      transform: translateX(4px);
+    }
+
+    .ans-btn.selected {
+      background: rgba(245, 200, 76, 0.24);
+      border-color: #ffe57f;
+      box-shadow: 0 0 16px rgba(245, 200, 76, 0.25);
+    }
+
+    .ans-btn.correct {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: #34d399;
+      color: #d1fae5;
+    }
+
+    .ans-btn.wrong {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: #fb7185;
+      color: #ffe4e6;
+    }
+
+    .ans-btn:disabled {
+      cursor: default;
+    }
+
+    .ans-letter {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(245, 200, 76, 0.2);
+      border: 1px solid rgba(245, 200, 76, 0.5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    /* STEP 3: Divine Fortune Reveal Card */
+    .prophecy-reveal {
+      margin-top: 18px;
+      border-radius: 20px;
+      padding: 18px;
+      animation: popProphecy 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popProphecy {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .prophecy-reveal.blessed {
+      background: linear-gradient(155deg, rgba(64, 34, 112, 0.95) 0%, rgba(33, 18, 62, 0.98) 100%);
+      border: 2px solid var(--gold-main);
+      box-shadow: 0 0 30px rgba(245, 200, 76, 0.28);
+    }
+
+    .prophecy-reveal.warning {
+      background: rgba(76, 21, 42, 0.65);
+      border: 1.5px solid #fb7185;
+    }
+
+    .prophecy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .prophecy-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold-main);
+    }
+
+    .karat-aura {
+      background: linear-gradient(90deg, #f5c84c, #ffe885);
+      color: #241402;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .prophecy-text {
+      font-size: 16px;
+      line-height: 1.65;
+      color: #fff9e6;
+      background: rgba(0, 0, 0, 0.26);
+      border-left: 4px solid var(--gold-main);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    .lucky-trio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .lucky-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 200, 76, 0.3);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      color: var(--gold-light);
+    }
+
+    .xrf-science-note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.18);
+      font-size: 13.5px;
+      color: #d6c8f0;
+      line-height: 1.55;
+    }
+
+    /* Final Destiny Scroll */
+    .final-score-orb {
+      font-family: 'Cinzel Decorative', 'Prompt', serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--gold-main);
+      text-shadow: 0 0 20px rgba(245, 200, 76, 0.45);
+      margin: 6px 0;
+    }
+
+    .destiny-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 16px 0;
+      text-align: left;
+    }
+
+    .destiny-cat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid rgba(245, 200, 76, 0.3);
+    }
+
+    .destiny-cat-card h4 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .destiny-cat-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #f4ebff;
+    }
+
+    .action-pair {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (min-width: 540px) {
+      .action-pair {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f5c84c;
+      color: #1f1202;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 99;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="starCanvas"></canvas>
+
+  <div class="wrap">
+    <!-- Top Navigation -->
+    <div class="top-nav">
+      <div class="oracle-badge">🔮 วิหารพยากรณ์ทองคำ XRF</div>
+      <button class="sound-btn" id="soundToggle" onclick="toggleAudio()">🔊 เสียงมนตรา: เปิด</button>
+    </div>
+
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-orb">
+        <svg viewBox="0 0 100 100" width="86" height="86">
+          <defs>
+            <radialGradient id="crystalGrad" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#fff9d6" />
+              <stop offset="35%" stop-color="#f5c84c" />
+              <stop offset="75%" stop-color="#7e3af2" />
+              <stop offset="100%" stop-color="#240b4c" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="44" r="34" fill="none" stroke="#f5c84c" stroke-width="1.4" stroke-dasharray="4 3" />
+          <circle cx="50" cy="44" r="27" fill="url(#crystalGrad)" stroke="#ffe788" stroke-width="2" />
+          <ellipse cx="41" cy="34" rx="7" ry="4" transform="rotate(-25 41 34)" fill="rgba(255,255,255,0.65)" />
+          <path d="M30,78 L70,78 L64,69 L36,69 Z" fill="#d4941c" stroke="#ffe788" stroke-width="1.5" />
+          <rect x="24" y="78" width="52" height="7" rx="3.5" fill="#9c670d" stroke="#f5c84c" stroke-width="1.5" />
+        </svg>
+      </div>
+      <h1>GOLD ORACLE</h1>
+      <p class="hero-sub">✨ ไพ่ทองคำทำนายดวง • ตอบคำถามเรื่องทอง ไขความลับชะตาชีวิต ✨</p>
+    </header>
+
+    <!-- SCREEN 1: INTRO / RITUAL SETUP -->
+    <section class="panel" id="introPanel">
+      <h2 style="text-align:center; color:var(--gold-main); margin:0 0 6px;">🌟 พิธีเปิดไพ่ทองคำทำนายชะตา</h2>
+      <p style="text-align:center; color:var(--text-muted); margin:0 0 14px; font-size:14.5px;">
+        เลือกไพ่ทาโรต์แห่งโชคชะตา แล้วตอบคำถามความรู้เรื่องทองคำและเครื่อง XRF ทั้ง 10 ข้อ<br />
+        <strong>ยิ่งตอบถูกมากเท่าไร คำทำนายดวงชะตาของคุณยิ่งแม่นยำและเปล่งประกาย!</strong>
+      </p>
+
+      <div class="ritual-grid">
+        <div class="ritual-step">
+          <div class="step-icon">🃏</div>
+          <h3>1. เลือกไพ่ทำนาย</h3>
+          <p>เลือกเปิดไพ่ด้านความรัก การเรียน หรือโชคลาภ ก่อนรับคำถาม</p>
+        </div>
+        <div class="ritual-step">
+          <div class="step-icon">🔬</div>
+          <h3>2. ไขปริศนาทอง XRF</h3>
+          <p>ตอบคำถามวิเคราะห์ธาตุทองคำ 24K / 18K และหลักการ XRF</p>
+        </div>
+        <div class="ritual-step">
+          <div class="step-icon">🔮</div>
+          <h3>3. รับคำทำนายดวง</h3>
+          <p>ตอบถูกปุ๊บ! ลูกแก้วทองคำจะเผยคำทำนายดวงชะตาให้ทันที</p>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-top:14px;">
+        <span style="font-size:13.5px; color:var(--gold-light);">เลือกรูปแบบการเรียงไพ่คำถาม:</span>
+        <div class="mode-selector">
+          <button class="mode-pill active" id="modeSeq" onclick="setOrderMode('sequential')">📜 เรียงตามลำดับตำรา (1–10)</button>
+          <button class="mode-pill" id="modeShuf" onclick="setOrderMode('shuffle')">🎲 สุ่มไพ่โชคชะตา (ไม่ซ้ำเดิม)</button>
+        </div>
+      </div>
+
+      <button class="gold-cta" onclick="startOracleGame()">
+        ✨ เริ่มพิธีเปิดไพ่ทองคำทำนายดวง ✨
+      </button>
+    </section>
+
+    <!-- SCREEN 2: GAMEPLAY (TAROT DRAW -> CRYSTAL QUESTION -> FORTUNE REVEAL) -->
+    <section class="panel hidden" id="gamePanel">
+      <div class="status-strip">
+        <div class="stat-chip" id="roundBadge">ไพ่ใบที่ 1 / 10</div>
+        <div class="stat-chip" id="karmaScore">✨ แต้มบุญทองคำ: 0</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+
+      <!-- PHASE A: PICK ONE OF 3 TAROT CARDS -->
+      <div id="tarotPickPhase">
+        <div class="tarot-deck-title">
+          <h2>🃏 ตั้งจิตอธิษฐานแล้วเลือกไพ่ 1 ใบ</h2>
+          <p>เลือกหมวดดวงชะตาที่คุณอยากให้ลูกแก้วทองคำทำนายในรอบนี้</p>
+        </div>
+
+        <div class="tarot-cards-row">
+          <div class="tarot-card" onclick="drawTarotCard('love')">
+            <div class="card-emblem">💖</div>
+            <div class="card-name">ไพ่สุริยันแห่งรัก</div>
+            <div class="card-desc">ทำนายดวงความรัก คนคุย เสน่ห์เมตตา</div>
+          </div>
+
+          <div class="tarot-card" onclick="drawTarotCard('study')">
+            <div class="card-emblem">📚</div>
+            <div class="card-name">ไพ่ปราชญ์แห่งการเรียน</div>
+            <div class="card-desc">ทำนายดวงการเรียน การสอบ และปัญญา</div>
+          </div>
+
+          <div class="tarot-card" onclick="drawTarotCard('luck')">
+            <div class="card-emblem">🍀</div>
+            <div class="card-name">ไพ่ขุมทรัพย์โชคลาภ</div>
+            <div class="card-desc">ทำนายดวงโชคลาภ เงินทอง และข่าวดี</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE B: ANSWER THE XRF GOLD QUESTION -->
+      <div id="questionPhase" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="destiny-focus-banner focus-love" id="focusBanner">💖 ไพ่สุริยันแห่งรัก</span>
+          <button class="secondary-btn" id="goddessHintBtn" onclick="useGoddessBlessing()">
+            🌟 พรเทพีทองคำ (ตัดช้อยส์ผิด 2 ข้อ)
+          </button>
+        </div>
+
+        <div class="crystal-box">
+          <div class="topic-tag" id="qTopic">หมวด: หลักการ XRF</div>
+          <h2 class="question-text" id="qPrompt"></h2>
+        </div>
+
+        <div class="answers-stack" id="answersBox"></div>
+
+        <button class="gold-cta" id="confirmBtn" disabled onclick="submitOracleAnswer()">
+          🔮 ยืนยันคำตอบเพื่อเปิดคำทำนาย
+        </button>
+
+        <!-- PHASE C: FORTUNE PREDICTION REVEAL -->
+        <div id="prophecyBox" class="prophecy-reveal hidden"></div>
+
+        <button class="gold-cta hidden" id="nextRoundBtn" onclick="goNextRound()">
+          เปิดไพ่ใบถัดไป ✨ →
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: FINAL DESTINY SCROLL -->
+    <section class="panel hidden" id="resultPanel" style="text-align:center;">
+      <div style="font-size:52px;">👑</div>
+      <h2 style="color:var(--gold-main); margin:4px 0;">คัมภีร์คำทำนายฉบับสมบูรณ์</h2>
+      <div class="final-score-orb" id="finalScoreText">100 / 100</div>
+      <div class="karat-aura" id="finalAuraRank" style="display:inline-block; font-size:14px; padding:6px 16px; margin-bottom:8px;">
+        ✨ ออร่าทองคำบริสุทธิ์ 24K
+      </div>
+      <p id="finalSummaryNote" style="color:var(--text-muted); margin:6px 0 14px; font-size:14.5px;"></p>
+
+      <div class="destiny-summary-grid" id="finalFortuneScroll"></div>
+
+      <div class="action-pair">
+        <button class="secondary-btn" onclick="copyDestinyResult()">
+          📋 คัดลอกคำทำนายไปแชร์
+        </button>
+        <button class="gold-cta" style="margin-top:0;" onclick="restartOracleGame()">
+          🔮 เปิดไพ่ทำนายรอบใหม่
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-msg hidden" id="toastMsg"></div>
+
+  <script>
+    /* =========================================================================
+       1. AMBIENT STARFIELD ANIMATION
+       ========================================================================= */
+    const starCanvas = document.getElementById("starCanvas");
+    const sCtx = starCanvas.getContext("2d");
+    let stars = [];
+
+    function initStars() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 75 }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        alpha: Math.random(),
+        speed: Math.random() * 0.015 + 0.005
+      }));
+    }
+
+    function animateStars() {
+      sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+      stars.forEach(st => {
+        st.alpha += st.speed;
+        const opacity = 0.25 + Math.abs(Math.sin(st.alpha)) * 0.75;
+        sCtx.fillStyle = `rgba(255, 232, 150, ${opacity})`;
+        sCtx.beginPath();
+        sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        sCtx.fill();
+      });
+      requestAnimationFrame(animateStars);
+    }
+    window.addEventListener("resize", initStars);
+    initStars();
+    animateStars();
+
+    /* =========================================================================
+       2. MYSTICAL CHIME SOUND ENGINE (Web Audio API)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playChime(freqs, duration = 0.35, type = "sine", vol = 0.08) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.08);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + idx * 0.08 + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.08);
+        osc.stop(ctx.currentTime + idx * 0.08 + duration);
+      });
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggle").textContent = soundEnabled
+        ? "🔊 เสียงมนตรา: เปิด"
+        : "🔇 เสียงมนตรา: ปิด";
+      if (soundEnabled) playChime([523.25, 659.25, 783.99], 0.3);
+    }
+
+    /* =========================================================================
+       3. ALL 10 ORIGINAL XRF GOLD QUESTIONS
+       ========================================================================= */
+    const originalQuizData = [
+      {
+        topic: "หลักการ XRF",
+        q: "เครื่อง XRF ใช้เทคนิคใดในการตรวจสอบองค์ประกอบของทองคำ?",
+        a: [
+          "การชั่งน้ำหนัก",
+          "การเรืองรังสีเอกซ์ (X-Ray Fluorescence)",
+          "การวัดอุณหภูมิ",
+          "การใช้แม่เหล็ก"
+        ],
+        correct: 1,
+        explain: "XRF เป็นเทคนิคที่ใช้รังสีเอกซ์เพื่อวิเคราะห์องค์ประกอบของวัสดุ"
+      },
+      {
+        topic: "หลักการ XRF",
+        q: "เครื่อง XRF ช่วยวิเคราะห์ข้อมูลใดของตัวอย่างทองคำ?",
+        a: [
+          "สีและกลิ่น",
+          "ความแข็งและอุณหภูมิ",
+          "ชนิดและสัดส่วนของธาตุที่เป็นองค์ประกอบ",
+          "น้ำหนักเพียงอย่างเดียว"
+        ],
+        correct: 2,
+        explain: "เครื่อง XRF ใช้ตรวจสอบธาตุที่มีอยู่ในตัวอย่างและประเมินสัดส่วนของธาตุเหล่านั้น"
+      },
+      {
+        topic: "ข้อดีของ XRF",
+        q: "ข้อใดเป็นจุดเด่นของการตรวจสอบด้วย XRF?",
+        a: [
+          "ต้องหลอมตัวอย่างก่อนทุกครั้ง",
+          "ไม่ทำลายชิ้นงาน",
+          "ใช้ได้เฉพาะทองคำแท่ง",
+          "ต้องขูดตัวอย่างออกมาเสมอ"
+        ],
+        correct: 1,
+        explain: "XRF เป็นวิธีตรวจสอบที่ไม่ทำลายเนื้อทองหรือชิ้นงาน"
+      },
+      {
+        topic: "ขั้นตอนการทดลอง",
+        q: "ก่อนนำตัวอย่างไปตรวจด้วยเครื่อง XRF ควรทำสิ่งใด?",
+        a: [
+          "ทำความสะอาดตัวอย่าง",
+          "นำไปแช่น้ำ",
+          "ทาสีตัวอย่าง",
+          "หักตัวอย่างเป็นชิ้นเล็ก ๆ"
+        ],
+        correct: 0,
+        explain: "ควรใช้ผ้าเช็ดทำความสะอาดชิ้นงานก่อนตรวจวัด"
+      },
+      {
+        topic: "ขั้นตอนการทดลอง",
+        q: "หลังเตรียมตัวอย่างแล้ว ขั้นตอนสำคัญต่อไปคืออะไร?",
+        a: [
+          "นำตัวอย่างไปเผา",
+          "วางตัวอย่างในตำแหน่งตรวจวัดของเครื่อง XRF",
+          "นำตัวอย่างไปแช่แข็ง",
+          "ชั่งน้ำหนักแล้วทิ้ง"
+        ],
+        correct: 1,
+        explain: "ต้องจัดวางชิ้นงานบริเวณจุดตรวจวัดของเครื่อง"
+      },
+      {
+        topic: "ผลการวิเคราะห์",
+        q: "ตัวอย่างทองแท้มีองค์ประกอบหลักเป็นธาตุใด?",
+        a: [
+          "เหล็ก (Fe)",
+          "ทองแดง (Cu)",
+          "ทองคำ (Au)",
+          "อะลูมิเนียม (Al)"
+        ],
+        correct: 2,
+        explain: "ทองคำแท้มีองค์ประกอบหลักเป็นทองคำ (Au)"
+      },
+      {
+        topic: "ผลการวิเคราะห์",
+        q: "ธาตุใดบ้างที่อาจพบในตัวอย่างทองปลอมตามโปสเตอร์?",
+        a: [
+          "นิกเกิล (Ni) และสังกะสี (Zn)",
+          "ฮีเลียม (He) และนีออน (Ne)",
+          "ออกซิเจน (O) และไฮโดรเจน (H) เท่านั้น",
+          "ไม่มีธาตุอื่นเลย"
+        ],
+        correct: 0,
+        explain: "โปสเตอร์กล่าวถึงธาตุ เช่น Ni, Sn, Zn, Cu และ Ag ในตัวอย่างทองปลอม"
+      },
+      {
+        topic: "ทองคำและกะรัต",
+        q: "ทองคำบริสุทธิ์ 24K หมายถึงข้อใด?",
+        a: [
+          "ทองคำบริสุทธิ์ประมาณ 50%",
+          "ทองคำบริสุทธิ์ประมาณ 75%",
+          "ทองคำบริสุทธิ์ตามมาตรฐาน 24 กะรัต",
+          "ไม่มีทองคำผสมอยู่"
+        ],
+        correct: 2,
+        explain: "24K เป็นค่ากะรัตสูงสุด ใช้แทนทองคำบริสุทธิ์"
+      },
+      {
+        topic: "ทองคำและกะรัต",
+        q: "ทองคำ 18K มีสัดส่วนทองคำประมาณเท่าใด?",
+        a: [
+          "25%",
+          "50%",
+          "75%",
+          "96.5%"
+        ],
+        correct: 2,
+        explain: "ทองคำ 18K ประกอบด้วยทองคำประมาณ 75% และโลหะผสมประมาณ 25%"
+      },
+      {
+        topic: "การใช้ประโยชน์และข้อจำกัด",
+        q: "เหตุใดการตรวจสอบด้วย XRF จึงควรพิจารณาร่วมกับข้อมูลอื่นในบางกรณี?",
+        a: [
+          "เพราะ XRF ใช้ตรวจธาตุไม่ได้",
+          "เพราะมีข้อจำกัดในการตรวจสอบความลึกของชิ้นงาน",
+          "เพราะเครื่องไม่แสดงผลเป็นตัวเลข",
+          "เพราะต้องใช้กับทองคำ 24K เท่านั้น"
+        ],
+        correct: 1,
+        explain: "XRF มีข้อจำกัดด้านความลึกในการตรวจสอบ จึงควรระมัดระวังในการตีความผล"
+      }
+    ];
+
+    /* =========================================================================
+       4. MYSTICAL FORTUNE DATABASE (LOVE, STUDY, LUCK)
+       ========================================================================= */
+    const fortunesPool = {
+      love: [
+        {
+          text: "ดวงความรักเปล่งประกายดั่งทองคำ 24K บริสุทธิ์! คนที่แอบมองอยู่เริ่มส่งสัญญาณดี ๆ กลับมา ส่วนคนมีคู่จะได้ใช้เวลาหวานชื่นเข้าใจกันมากขึ้น",
+          color: "สีชมพูโรสโกลด์",
+          num: "24",
+          aura: "ออร่ารักแท้บริสุทธิ์ 24K"
+        },
+        {
+          text: "เสน่ห์เมตตามหานิยมพุ่งแรง! ช่วงนี้พูดจาอะไรก็มีคนเอ็นดู มีเกณฑ์ได้เจอคนถูกใจจากการเรียนหรือการทำงานร่วมกัน",
+          color: "สีทองแชมเปญ",
+          num: "19",
+          aura: "ออร่าเสน่ห์ต้องมนตรา"
+        },
+        {
+          text: "หัวใจที่เคยลังเลจะชัดเจนขึ้นดั่งผลสแกน XRF! คุณจะรู้ใจตัวเองมากขึ้นว่าใครคือ 'ทองแท้' ที่อยู่เคียงข้างคุณเสมอ",
+          color: "สีม่วงลาเวนเดอร์",
+          num: "79",
+          aura: "ออร่าหัวใจทองคำแท้"
+        },
+        {
+          text: "มีเกณฑ์ได้รับข้อความหรือคำชมที่ทำให้ยิ้มแก้มปริทั้งวัน! ความสัมพันธ์เก่า ๆ ที่เคยห่างเหินมีโอกาสกลับมาคุยกันอย่างอบอุ่น",
+          color: "สีพีชประกายมุก",
+          num: "06",
+          aura: "ออร่าสายใยแห่งโชคชะตา"
+        },
+        {
+          text: "ความรักช่วงนี้มั่นคงไม่เปราะบาง! หากกำลังรอคำตอบจากใครอยู่ ดวงดาวบอกว่าคำตอบนั้นจะทำให้คุณสบายใจแน่นอน",
+          color: "สีแดงทับทิม",
+          num: "18",
+          aura: "ออร่ารักมั่นคง 18K"
+        },
+        {
+          text: "คนโสดเตรียมตัวให้พร้อม! ออร่าความสดใสของคุณกำลังดึงดูดคนที่มีทัศนคติดีและจริงใจเข้ามาในวงโคจรชีวิต",
+          color: "สีฟ้าพาสเทล",
+          num: "09",
+          aura: "ออร่าดาวศุกร์ส่องแสง"
+        },
+        {
+          text: "ความเข้าใจผิดเล็ก ๆ น้อย ๆ จะคลี่คลายลงอย่างง่ายดาย เหมือนเช็ดทำความสะอาดผิวทองคำให้กลับมาเงางามอีกครั้ง",
+          color: "สีขาวงาช้าง",
+          num: "14",
+          aura: "ออร่าความเข้าใจอันบริสุทธิ์"
+        },
+        {
+          text: "ช่วงนี้มีคนแอบชื่นชมความเก่งและความน่ารักของคุณอยู่ห่าง ๆ ลองเปิดใจยิ้มให้คนรอบข้างมากขึ้น แล้วสิ่งดี ๆ จะตามมา!",
+          color: "สีส้มคอรัล",
+          num: "22",
+          aura: "ออร่าประกายสุริยัน"
+        }
+      ],
+      study: [
+        {
+          text: "สมองปลอดโปร่งดั่งลำแสง XRF ทะลุทะลวงทุกโจทย์ยาก! อ่านหนังสือหรือทบทวนบทเรียนช่วงนี้จะจำแม่นเป็นพิเศษ สอบผ่านฉลุยแน่นอน",
+          color: "สีน้ำเงินไพลิน",
+          num: "79",
+          aura: "ออร่าปราชญ์ทองคำ"
+        },
+        {
+          text: "มีเกณฑ์ได้รับคำชมจากอาจารย์หรือผู้ใหญ่! โปรเจกต์ งานกลุ่ม หรือการนำเสนอที่ตั้งใจทำจะออกมาโดดเด่นจนคนรอบข้างต้องทึ่ง",
+          color: "สีเหลืองอำพัน",
+          num: "01",
+          aura: "ออร่าปัญญาเฉียบแหลม"
+        },
+        {
+          text: "วิชาที่เคยกังวลจะเริ่มเข้าใจแจ่มแจ้ง! หากติดขัดเรื่องเรียนจะมีเพื่อนดีหรือรุ่นพี่คอยชี้แนะแนวทางให้ผ่านพ้นไปได้อย่างราบรื่น",
+          color: "สีเขียวมรกต",
+          num: "15",
+          aura: "ออร่าความสำเร็จทางการศึกษา"
+        },
+        {
+          text: "ไอเดียสร้างสรรค์กำลังพุ่งกระฉูด! เหมาะแก่การเริ่มต้นเรียนรู้ทักษะใหม่ ๆ หรือลงมือทำงานสำคัญ ผลลัพธ์จะออกมาคุ้มค่าเกินคาด",
+          color: "สีฟ้าคราม",
+          num: "24",
+          aura: "ออร่านักคิดผู้สร้างสรรค์"
+        },
+        {
+          text: "ดวงการสอบและคะแนนเก็บอยู่ในเกณฑ์ยอดเยี่ยม! ความขยันและความรอบคอบของคุณจะส่งผลให้ได้ผลลัพธ์ระดับ 'ทองคำบริสุทธิ์'",
+          color: "สีทองคำเปลว",
+          num: "96",
+          aura: "ออร่าเกียรตินิยม 96.5%"
+        },
+        {
+          text: "สิ่งที่คุณทุ่มเทฝึกฝนมาอย่างต่อเนื่องกำลังจะผลิดอกออกผล อย่าเพิ่งท้อเพราะเส้นชัยอยู่ใกล้กว่าที่คิดไว้มาก!",
+          color: "สีม่วงอเมทิสต์",
+          num: "08",
+          aura: "ออร่าความเพียรอันยิ่งใหญ่"
+        },
+        {
+          text: "จะมีโอกาสดีด้านการเรียนรู้หรือได้เข้าร่วมกิจกรรมที่ช่วยเปิดโลกทัศน์ใหม่ ๆ ซึ่งจะเป็นประโยชน์ต่ออนาคตของคุณอย่างมาก",
+          color: "สีเงินแพลทินัม",
+          num: "11",
+          aura: "ออร่าดาวพุธหนุนนำ"
+        },
+        {
+          text: "การวิเคราะห์และตัดสินใจเรื่องสำคัญช่วงนี้แม่นยำสุด ๆ คุณจะมองเห็นแก่นแท้ของปัญหาได้อย่างลึกซึ้งไม่หลงกลภาพลวงตา",
+          color: "สีทองแดงประกาย",
+          num: "04",
+          aura: "ออร่าสายตาแห่งนักวิทยาศาสตร์"
+        }
+      ],
+      luck: [
+        {
+          text: "ดวงโชคลาภเปิดรับทรัพย์แบบไม่ทันตั้งตัว! มีเกณฑ์ได้ลาภลอย ของขวัญถูกใจ หรือโอกาสดี ๆ ที่วิ่งเข้ามาหาถึงหน้าประตู",
+          color: "สีทองอร่าม",
+          num: "88",
+          aura: "ออร่าขุมทรัพย์ทองคำ 24K"
+        },
+        {
+          text: "แคล้วคลาดจากเรื่องวุ่นวายทั้งปวง! อุปสรรคที่เคยติดขัดจะคลี่คลายไปในทางที่ดี มีผู้ใหญ่ใจดีคอยให้การสนับสนุนอยู่เบื้องหลัง",
+          color: "สีเขียวหยก",
+          num: "05",
+          aura: "ออร่าเทพีแห่งโชคคุ้มครอง"
+        },
+        {
+          text: "วันนี้เป็นวันแห่งความเฮง! ลองเสี่ยงทายหรือเริ่มต้นทำสิ่งใหม่ ๆ ที่ตั้งใจไว้ ดวงดาวกำลังส่งพลังบวกให้คุณสมหวังดังปรารถนา",
+          color: "สีส้มทอง",
+          num: "99",
+          aura: "ออร่ามหาโชคลาภ"
+        },
+        {
+          text: "การเงินและโชคลาภเริ่มหมุนเวียนคล่องตัว! มีเกณฑ์ได้รับข่าวดีเรื่องเงิน หรือเจอของลดราคา/ดีลสุดคุ้มที่ตามหามานาน",
+          color: "สีเหลืองเลมอน",
+          num: "16",
+          aura: "ออร่าแม่เหล็กดึงดูดทรัพย์"
+        },
+        {
+          text: "ดวงนารี/บุรุษอุปถัมภ์เด่นชัด! ไม่ว่าจะเดินทางไปไหนหรือทำอะไรก็มักมีคนคอยช่วยเหลืออำนวยความสะดวกให้เสมอ",
+          color: "สีชมพูกลีบบัว",
+          num: "23",
+          aura: "ออร่ากัลยาณมิตรหนุนดวง"
+        },
+        {
+          text: "พลังงานบวกของคุณดึงดูดเรื่องดี ๆ เข้ามาไม่ขาดสาย! ช่วงนี้จะเจอเรื่องบังเอิญที่น่ายินดีและทำให้คุณอารมณ์ดีไปทั้งสัปดาห์",
+          color: "สีฟ้าเทอร์ควอยซ์",
+          num: "77",
+          aura: "ออร่าดาวนำโชคส่องประกาย"
+        },
+        {
+          text: "สิ่งที่เคยทำหล่นหายหรือคิดว่าจะไม่ได้คืน มีเกณฑ์ได้กลับคืนมา หรือได้สิ่งใหม่ที่ดีกว่าเดิมมาทดแทนอย่างน่าอัศจรรย์",
+          color: "สีน้ำตาลคาราเมล",
+          num: "12",
+          aura: "ออร่าปาฏิหาริย์แห่งทองคำ"
+        },
+        {
+          text: "ดวงชะตากำลังขาขึ้นเหมือนกราฟสเปกตรัมทองคำพุ่งทะยาน! ความตั้งใจดีที่คุณสะสมไว้กำลังส่งผลให้คุณพบเจอแต่ความสุขความเจริญ",
+          color: "สีทองคำขาว",
+          num: "24",
+          aura: "ออร่าจักรพรรดิทองคำ"
+        }
+      ]
+    };
+
+    /* =========================================================================
+       5. GAME STATE & ORACLE FLOW LOGIC
+       ========================================================================= */
+    let orderMode = "sequential"; // 'sequential' | 'shuffle'
+    let activeQuestions = [];
+    let currentRound = 0;
+    let score = 0;
+    let selectedAnswerIdx = null;
+    let answerLocked = false;
+    let currentCategory = "love"; // 'love' | 'study' | 'luck'
+    let blessingUsed = false;
+    let unlockedFortunes = [];
+
+    const $ = id => document.getElementById(id);
+
+    function setOrderMode(mode) {
+      orderMode = mode;
+      $("modeSeq").classList.toggle("active", mode === "sequential");
+      $("modeShuf").classList.toggle("active", mode === "shuffle");
+      playChime([587.33], 0.15);
+    }
+
+    function startOracleGame() {
+      playChime([440, 554.37, 659.25, 880], 0.35);
+      score = 0;
+      currentRound = 0;
+      blessingUsed = false;
+      unlockedFortunes = [];
+
+      activeQuestions = [...originalQuizData];
+      if (orderMode === "shuffle") {
+        for (let i = activeQuestions.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [activeQuestions[i], activeQuestions[j]] = [activeQuestions[j], activeQuestions[i]];
+        }
+      }
+
+      $("introPanel").classList.add("hidden");
+      $("resultPanel").classList.add("hidden");
+      $("gamePanel").classList.remove("hidden");
+
+      prepareTarotSelection();
+    }
+
+    function prepareTarotSelection() {
+      selectedAnswerIdx = null;
+      answerLocked = false;
+
+      $("roundBadge").textContent = `ไพ่ใบที่ ${currentRound + 1} / ${activeQuestions.length}`;
+      $("karmaScore").textContent = `✨ แต้มบุญทองคำ: ${score}`;
+      $("progressBar").style.width = `${((currentRound) / activeQuestions.length) * 100}%`;
+
+      $("tarotPickPhase").classList.remove("hidden");
+      $("questionPhase").classList.add("hidden");
+      $("prophecyBox").classList.add("hidden");
+      $("nextRoundBtn").classList.add("hidden");
+    }
+
+    function drawTarotCard(category) {
+      currentCategory = category;
+      playChime([523.25, 659.25, 987.77], 0.28);
+
+      const banner = $("focusBanner");
+      if (category === "love") {
+        banner.className = "destiny-focus-banner focus-love";
+        banner.textContent = "💖 ไพ่สุริยันแห่งรัก • ตอบถูกเพื่อเปิดคำทำนายความรัก";
+      } else if (category === "study") {
+        banner.className = "destiny-focus-banner focus-study";
+        banner.textContent = "📚 ไพ่ปราชญ์แห่งการเรียน • ตอบถูกเพื่อเปิดคำทำนายการเรียน";
+      } else {
+        banner.className = "destiny-focus-banner focus-luck";
+        banner.textContent = "🍀 ไพ่ขุมทรัพย์โชคลาภ • ตอบถูกเพื่อเปิดคำทำนายโชคลาภ";
+      }
+
+      const hintBtn = $("goddessHintBtn");
+      hintBtn.disabled = blessingUsed;
+      hintBtn.textContent = blessingUsed
+        ? "🌟 ใช้พรเทพีทองคำไปแล้ว"
+        : "🌟 พรเทพีทองคำ (ตัดช้อยส์ผิด 2 ข้อ)";
+
+      const qItem = activeQuestions[currentRound];
+      $("qTopic").textContent = `ศาสตร์แห่งทองคำ: ${qItem.topic}`;
+      $("qPrompt").textContent = qItem.q;
+
+      const box = $("answersBox");
+      box.innerHTML = "";
+      qItem.a.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "ans-btn";
+        btn.innerHTML = `<span class="ans-letter">${"ABCD"[idx]}</span><span>${choice}</span>`;
+        btn.onclick = () => pickChoice(idx);
+        box.appendChild(btn);
+      });
+
+      $("confirmBtn").disabled = true;
+      $("confirmBtn").classList.remove("hidden");
+
+      $("tarotPickPhase").classList.add("hidden");
+      $("questionPhase").classList.remove("hidden");
+    }
+
+    function pickChoice(idx) {
+      if (answerLocked) return;
+      selectedAnswerIdx = idx;
+      playChime([659.25], 0.12);
+
+      [...$("answersBox").children].forEach((btn, i) => {
+        btn.classList.toggle("selected", i === idx);
+      });
+      $("confirmBtn").disabled = false;
+    }
+
+    function useGoddessBlessing() {
+      if (blessingUsed || answerLocked) return;
+      blessingUsed = true;
+      playChime([783.99, 1046.5, 1318.5], 0.3);
+
+      const qItem = activeQuestions[currentRound];
+      const wrongIndices = [0, 1, 2, 3].filter(i => i !== qItem.correct);
+      // Randomly pick 2 wrong indices to eliminate
+      wrongIndices.sort(() => Math.random() - 0.5);
+      const toHide = wrongIndices.slice(0, 2);
+
+      [...$("answersBox").children].forEach((btn, i) => {
+        if (toHide.includes(i)) {
+          btn.disabled = true;
+          btn.style.opacity = "0.28";
+          if (selectedAnswerIdx === i) {
+            selectedAnswerIdx = null;
+            btn.classList.remove("selected");
+            $("confirmBtn").disabled = true;
+          }
+        }
+      });
+
+      const hintBtn = $("goddessHintBtn");
+      hintBtn.disabled = true;
+      hintBtn.textContent = "🌟 ใช้พรเทพีทองคำแล้ว";
+      showToast("✨ เทพีแห่งทองคำช่วยตัดตัวเลือกที่ผิดออก 2 ข้อแล้ว!");
+    }
+
+    function submitOracleAnswer() {
+      if (selectedAnswerIdx === null || answerLocked) return;
+      answerLocked = true;
+
+      const qItem = activeQuestions[currentRound];
+      const isCorrect = selectedAnswerIdx === qItem.correct;
+
+      [...$("answersBox").children].forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === qItem.correct) btn.classList.add("correct");
+        else if (i === selectedAnswerIdx) btn.classList.add("wrong");
+      });
+
+      $("confirmBtn").classList.add("hidden");
+      $("progressBar").style.width = `${((currentRound + 1) / activeQuestions.length) * 100}%`;
+
+      const prophecyBox = $("prophecyBox");
+      prophecyBox.classList.remove("hidden");
+
+      if (isCorrect) {
+        score += 10;
+        $("karmaScore").textContent = `✨ แต้มบุญทองคำ: ${score}`;
+        playChime([523.25, 659.25, 783.99, 1046.5], 0.45);
+
+        // Pick a fresh random fortune from the chosen category
+        const pool = fortunesPool[currentCategory];
+        const usedTexts = unlockedFortunes.map(f => f.text);
+        const available = pool.filter(f => !usedTexts.includes(f.text));
+        const chosenFortune = (available.length > 0 ? available : pool)[
+          Math.floor(Math.random() * (available.length > 0 ? available.length : pool.length))
+        ];
+
+        const catLabel =
+          currentCategory === "love"
+            ? "💖 คำทำนายดวงความรัก"
+            : currentCategory === "study"
+            ? "📚 คำทำนายดวงการเรียน"
+            : "🍀 คำทำนายดวงโชคลาภ";
+
+        unlockedFortunes.push({
+          category: currentCategory,
+          catLabel,
+          ...chosenFortune
+        });
+
+        prophecyBox.className = "prophecy-reveal blessed";
+        prophecyBox.innerHTML = `
+          <div class="prophecy-header">
+            <span class="prophecy-title">✨ ตอบถูกต้อง! ${catLabel}เผยแล้ว</span>
+            <span class="karat-aura">${chosenFortune.aura}</span>
+          </div>
+          <div class="prophecy-text">“${chosenFortune.text}”</div>
+          <div class="lucky-trio">
+            <span class="lucky-pill">🎨 สีมงคลเสริมดวง: <b>${chosenFortune.color}</b></span>
+            <span class="lucky-pill">🔢 เลขนำโชค: <b>${chosenFortune.num}</b></span>
+          </div>
+          <div class="xrf-science-note">
+            🔬 <b>ความรู้ทองคำ XRF:</b> ${qItem.explain}
+          </div>
+        `;
+      } else {
+        playChime([311.13, 277.18], 0.35, "sawtooth", 0.06);
+        prophecyBox.className = "prophecy-reveal warning";
+        prophecyBox.innerHTML = `
+          <div class="prophecy-header">
+            <span class="prophecy-title" style="color:#fda4af;">🌙 ดวงดาวยังไม่เปิดเผยคำทำนายในรอบนี้</span>
+          </div>
+          <p style="margin:6px 0; font-size:14.5px; color:#ffe4e6;">
+            ไม่เป็นไรนะ! ลองเก็บความรู้จากห้องแล็บ XRF ข้อนี้ไว้ แล้วไปเปิดไพ่ใบถัดไปเพื่อลุ้นคำทำนายใหม่กัน!
+          </p>
+          <div class="xrf-science-note" style="border-top-color:rgba(251,113,133,0.35);">
+            🔬 <b>เฉลยความรู้ XRF:</b> ${qItem.explain}
+          </div>
+        `;
+      }
+
+      const nextBtn = $("nextRoundBtn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent =
+        currentRound === activeQuestions.length - 1
+          ? "📜 เปิดคัมภีร์สรุปดวงชะตาทั้งหมด →"
+          : "เปิดไพ่ใบถัดไป ✨ →";
+    }
+
+    function goNextRound() {
+      if (currentRound < activeQuestions.length - 1) {
+        currentRound++;
+        prepareTarotSelection();
+      } else {
+        showFinalDestinyScroll();
+      }
+    }
+
+    function showFinalDestinyScroll() {
+      playChime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.55);
+      $("gamePanel").classList.add("hidden");
+      $("resultPanel").classList.remove("hidden");
+
+      $("finalScoreText").textContent = `${score} / 100 แต้ม`;
+
+      const correctTotal = score / 10;
+      let rankTitle = "";
+      if (correctTotal === 10) rankTitle = "👑 มหาเทพพยากรณ์ทองคำบริสุทธิ์ 24K (แม่นยำ 100%)";
+      else if (correctTotal >= 7) rankTitle = "✨ นักพยากรณ์ออร่าทองคำ 18K ผู้เปี่ยมปัญญา";
+      else if (correctTotal >= 4) rankTitle = "🔮 ผู้ศรัทธาแห่งวิหารทองคำ XRF";
+      else rankTitle = "🌙 นักเดินทางฝึกหัดแห่งดวงดาว";
+
+      $("finalAuraRank").textContent = rankTitle;
+      $("finalSummaryNote").textContent =
+        `คุณไขปริศนาทองคำ XRF สำเร็จ ${correctTotal} จาก 10 ข้อ และปลดล็อกคำทำนายดวงชะตาได้ ${unlockedFortunes.length} ใบ!`;
+
+      // Build grouped destiny scroll across Love, Study, and Luck
+      const categories = [
+        { key: "love", title: "💖 ดวงความรักของคุณ", color: "#ff6b9d" },
+        { key: "study", title: "📚 ดวงการเรียนและปัญญา", color: "#38bdf8" },
+        { key: "luck", title: "🍀 ดวงโชคลาภและข่าวดี", color: "#34d399" }
+      ];
+
+      const scrollContainer = $("finalFortuneScroll");
+      scrollContainer.innerHTML = "";
+
+      categories.forEach(cat => {
+        const items = unlockedFortunes.filter(f => f.category === cat.key);
+        const card = document.createElement("div");
+        card.className = "destiny-cat-card";
+        card.style.borderColor = cat.color;
+
+        if (items.length > 0) {
+          const combined = items.map(it => `• ${it.text} (สีมงคล: ${it.color}, เลขนำโชค: ${it.num})`).join("<br>");
+          card.innerHTML = `<h4 style="color:${cat.color};">${cat.title} (${items.length} คำทำนาย)</h4><p>${combined}</p>`;
+        } else {
+          // Give a gentle bonus blessing even if they didn't unlock that specific deck
+          const bonus = fortunesPool[cat.key][0];
+          card.innerHTML = `<h4 style="color:${cat.color};">${cat.title} (พรพิเศษส่งท้าย)</h4><p>• ${bonus.text}</p>`;
+        }
+        scrollContainer.appendChild(card);
+      });
+    }
+
+    function copyDestinyResult() {
+      const rank = $("finalAuraRank").textContent;
+      const scoreTxt = $("finalScoreText").textContent;
+      const lines = [
+        `🔮 GOLD ORACLE: ไพ่ทองคำทำนายดวง`,
+        `🏆 ผลคะแนน XRF: ${scoreTxt}`,
+        `✨ ระดับออร่า: ${rank}`,
+        `--- คำทำนายที่ปลดล็อก ---`
+      ];
+
+      if (unlockedFortunes.length === 0) {
+        lines.push("• ดวงดาวกำลังรอให้คุณกลับมาเปิดไพ่ทองคำอีกครั้ง!");
+      } else {
+        unlockedFortunes.forEach((f, idx) => {
+          lines.push(`${idx + 1}. [${f.catLabel}] ${f.text} (สีมงคล: ${f.color} | เลขนำโชค: ${f.num})`);
+        });
+      }
+
+      const textarea = document.createElement("textarea");
+      textarea.value = lines.join("\n");
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("📋 คัดลอกคำทำนายดวงชะตาเรียบร้อยแล้ว!");
+      } catch (e) {
+        showToast("⚠️ ไม่สามารถคัดลอกอัตโนมัติได้");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function restartOracleGame() {
+      $("resultPanel").classList.add("hidden");
+      $("introPanel").classList.remove("hidden");
+    }
+
+    function showToast(msg) {
+      const el = $("toastMsg");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+  </script>
+</body>
+</html>
